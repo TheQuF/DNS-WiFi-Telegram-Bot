@@ -1,0 +1,8 @@
+[project]
+name = "dns-wifi-telegram-bot"
+version = "0.1.0"
+description = "Local DNS and website connectivity tester controlled by Telegram"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
