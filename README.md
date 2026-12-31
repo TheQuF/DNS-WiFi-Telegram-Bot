@@ -1,56 +1,50 @@
-# DNS WiFi Telegram Bot
+# DNS WiFi Telegram Bot — Android / Termux
 
-ربات مدیریت و اجرای تست DNS از داخل شبکهٔ واقعی دستگاه؛ موتور تست روی Windows یا Android/Termux اجرا می‌شود و تلگرام فقط پنل کنترل و دریافت گزارش است.
-
-## امکانات نسخهٔ اولیه
-- اجرای محلی روی Windows و Android با Termux
-- کنترل از تلگرام با محدودسازی به شناسهٔ عددی مالک
-- تست DNS از طریق UDP و TCP با اندازه‌گیری زمان پاسخ
-- بررسی اتصال TCP و TLS/HTTPS به سایت‌ها با IP به‌دست‌آمده از DNS انتخابی
-- ثبت تاریخچهٔ محلی در SQLite و گزارش متنی
-- پشتیبانی پایه از DNS over HTTPS (DoH)
-- نام‌گذاری دستگاه برای تفکیک نتایج
-
-> تست محلی به این معناست که درخواست‌ها از اینترنت همان دستگاه عبور می‌کنند. دستگاه باید روشن و برنامه در حال اجرا باشد. نتیجهٔ تست اتصال، تضمین‌کنندهٔ دسترسی پایدار یا عبور از محدودیت‌های شبکه نیست.
-
-## نصب روی Windows
-1. Python 3.11 یا جدیدتر نصب کنید.
-2. در پوشهٔ پروژه:
-   ```powershell
-   py -m venv .venv
-   .venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   Copy-Item .env.example .env
-   ```
-3. در فایل `.env` مقدار `TELEGRAM_BOT_TOKEN`، `TELEGRAM_OWNER_ID` و `DEVICE_NAME` را تنظیم کنید.
-4. اجرا: `python -m dnsbot`
+ربات مدیریت تست DNS و دسترسی سایت است. موتور تست روی گوشی اندرویدی و از اتصال عادی همان گوشی اجرا می‌شود؛ تلگرام فقط پنل کنترل و دریافت گزارش است.
 
 ## نصب روی Android / Termux
-```bash
-pkg update && pkg install python
-pip install -r requirements.txt
-cp .env.example .env
-nano .env
-python -m dnsbot
-```
 
-## تنظیمات
-- `TELEGRAM_BOT_TOKEN`: توکن BotFather؛ فقط در فایل محلی .env
-- `TELEGRAM_OWNER_ID`: شناسهٔ عددی تلگرام مالک
-- `DEVICE_NAME`: نام قابل‌نمایش دستگاه
-- `DATABASE_PATH`: مسیر SQLite (پیش‌فرض data/results.db)
-- `TEST_TIMEOUT`: مهلت هر تست به ثانیه
+    pkg update && pkg upgrade -y
+    pkg install python git -y
+    git clone https://github.com/TheQuF/DNS-WiFi-Telegram-Bot.git
+    cd DNS-WiFi-Telegram-Bot
+    python -m venv .venv
+    source .venv/bin/activate
+    pip install -r requirements.txt
+    cp .env.example .env
+    nano .env
+    python -m dnsbot
 
-## دستورات تلگرام
-- `/start` نمایش پنل
-- `/status` وضعیت عامل
-- `/test` اجرای تست روی دستگاه جاری
-- `/dns` نمایش DNSهای پیکربندی‌شده
-- `/adddns IP [نام]` افزودن DNS
-- `/deldns IP` حذف DNS
-- `/sites` نمایش سایت‌های آزمایشی
-- `/addsite URL` افزودن سایت
-- `/history` آخرین نتایج ذخیره‌شده
+در فایل .env این مقادیر را وارد کنید:
+- TELEGRAM_BOT_TOKEN: توکن BotFather؛ فقط در فایل محلی
+- TELEGRAM_OWNER_ID: شناسه عددی مالک
+- DEVICE_NAME: نام گوشی، مثلاً Android-Termux
+- DATABASE_PATH: مسیر دیتابیس محلی
+- TEST_TIMEOUT: مهلت هر تست به ثانیه
+- TELEGRAM_PROXY_URL: اختیاری؛ پراکسی HTTP/HTTPS فقط برای ارتباط ربات با Telegram Bot API
 
-## نکات امنیتی
-هرگز فایل `.env` یا توکن تلگرام را commit نکنید. این پروژه برای تست شبکه‌هایی است که مجاز به بررسی آن‌ها هستید.
+برای اجرای مستقیم بدون پراکسی، TELEGRAM_PROXY_URL را خالی بگذارید. اگر از پراکسی استفاده می‌کنید، آدرس و پورت پراکسی محلی/مجاز خود را وارد کنید. پراکسی تلگرام نباید در مسیر تست DNS یا تست سایت استفاده شود.
+
+## کنترل از تلگرام
+
+- /start یا /panel: پنل دکمه‌ای
+- /status: وضعیت عامل
+- /test: اجرای تست
+- /dns: فهرست DNSها
+- /adddns IP [name]: افزودن DNS
+- /deldns IP: حذف DNS
+- /sites: فهرست سایت‌ها
+- /addsite DOMAIN: افزودن دامنه یا URL
+- /history: ده نتیجه آخر
+
+## تفسیر نتایج
+
+- زمان DNS بر حسب میلی‌ثانیه، زمان پاسخ پرس‌وجوی DNS است؛ پینگ شبکه نیست.
+- پاسخ HTTP نشان می‌دهد اتصال وب تا دریافت پاسخ HTTP برقرار شده است؛ کدهای 403/404 نیز پاسخ HTTP هستند و به معنی دسترسی موفق به محتوای سایت نیستند.
+- موفقیت DNS یا باز شدن سایت به‌تنهایی اثبات نمی‌کند که تحریم، فیلترینگ یا محدودیت حساب کاربری دور زده شده است.
+- تست‌های نسخه فعلی شامل UDP/TCP و پیاده‌سازی فعلی DoH/DoT هستند. در نسخه بعدی باید انتخاب endpoint واقعی DoH، اندازه‌گیری مجزای TCP/TLS/TTFB و تست IPv6 تکمیل شود.
+- اندازه‌گیری سرعت دانلود/آپلود هنوز در این نسخه پیاده‌سازی نشده است. برای عدد قابل اتکا باید endpoint تست سرعت مشخص و مجاز داشته باشیم؛ به‌ویژه آپلود نیازمند endpoint دریافت‌کننده است.
+
+## امنیت
+
+هرگز فایل .env، توکن تلگرام یا اطلاعات پراکسی خصوصی را در GitHub یا چت منتشر نکنید. اگر توکن افشا شد، آن را در BotFather باطل و جایگزین کنید.
