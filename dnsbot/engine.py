@@ -70,7 +70,7 @@ def run_test(device: str) -> list[dict[str, object]]:
         for url in storage.sites():
             parsed = urlparse(url if "://" in url else "https://" + url)
             domain = parsed.hostname or url
-            for protocol in ("UDP", "TCP"):
+            for protocol in ("UDP", "TCP", "DoH", "DoT"):
                 try:
                     ips, latency = _resolve(domain, server, protocol)
                     site_status = _site_check(url, ips[0])
