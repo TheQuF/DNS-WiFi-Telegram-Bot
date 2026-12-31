@@ -2,15 +2,19 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+
 from dotenv import load_dotenv
 
 load_dotenv()
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 OWNER_ID_RAW = os.getenv("TELEGRAM_OWNER_ID", "").strip()
-DEVICE_NAME = os.getenv("DEVICE_NAME", "Local-device").strip() or "Local-device"
+DEVICE_NAME = os.getenv("DEVICE_NAME", "Android-Termux").strip() or "Android-Termux"
 DATABASE_PATH = Path(os.getenv("DATABASE_PATH", "data/results.db"))
-TEST_TIMEOUT = float(os.getenv("TEST_TIMEOUT", "3"))
+TEST_TIMEOUT = float(os.getenv("TEST_TIMEOUT", "5"))
+
+# Used only for Telegram Bot API traffic; DNS/site probes stay direct.
+TELEGRAM_PROXY_URL = os.getenv("TELEGRAM_PROXY_URL", "").strip()
 
 try:
     OWNER_ID = int(OWNER_ID_RAW)
